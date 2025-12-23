@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Аренда коттеджей{% endblock %}
+
+{% block content %}
+<!-- Герой секция -->
+<div class="hero-section text-center">
+    <h1 class="display-4">Найдите свой идеальный коттедж для отдыха</h1>
+    <p class="lead">Более 100 коттеджей по всей России с лучшими условиями</p>
+    <a href="/cottages/" class="btn btn-light btn-lg mt-3">Смотреть каталог</a>
+</div>
+
+<!-- Особенности -->
+<div class="row text-center mb-5">
+    <div class="col-md-4">
+        <div class="feature-icon">🏠</div>
+        <h4>Лучшие коттеджи</h4>
+        <p>Тщательно отобранные коттеджи с проверенными условиями</p>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-icon">💰</div>
+        <h4>Гарантия цены</h4>
+        <p>Прозрачное ценообразование без скрытых платежей</p>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-icon">⭐</div>
+        <h4>Высокий рейтинг</h4>
+        <p>Средняя оценка наших коттеджей - 4.8 из 5</p>
+    </div>
+</div>
+
+<!-- Популярные коттеджи -->
+<h2 class="mb-4">Популярные коттеджи</h2>
+<div class="row">
+    {% for cottage in cottages %}
+    <div class="col-md-4">
+        <div class="card">
+            <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="{{ cottage.title }}" style="height: 200px; object-fit: cover;">
+            <div class="card-body">
+                <h5 class="card-title">{{ cottage.title }}</h5>
+                <p class="card-text">{{ cottage.description[:80] }}...</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="price-tag">{{ cottage.price_per_night }} ₽/ночь</span>
+                    <a href="/cottages/{{ cottage.id }}" class="btn btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Информация о разработчике -->
+<div class="card mt-5">
+    <div class="card-body">
+        <h4 class="card-title">О разработке проекта</h4>
+        <p class="card-text">
+            <strong>Разработчик:</strong> Гадиев Тамир Ильдарович<br>
+            <strong>Группа:</strong> ИВТ-430Б<br>
+            <strong>Университет:</strong> Уфимский Университет Науки и Технологий<br>
+            <strong>Кафедра:</strong> ВТиЗИ<br>
+            <strong>Дисциплина:</strong> Сетевые технологии
+        </p>
+        <a href="/about" class="btn btn-outline-primary">Подробнее о проекте</a>
+    </div>
+</div>
+{% endblock %}

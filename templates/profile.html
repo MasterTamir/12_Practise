@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center"
+                         style="width: 100px; height: 100px;">
+                        <span class="text-white fs-2">
+                            {{ user.first_name[0] }}{{ user.last_name[0] }}
+                        </span>
+                    </div>
+                </div>
+                <h4>{{ user.first_name }} {{ user.last_name }}</h4>
+                <p class="text-muted">
+                    {% if user.is_admin %}
+                    <span class="badge bg-danger">Администратор</span>
+                    {% else %}
+                    <span class="badge bg-success">Пользователь</span>
+                    {% endif %}
+                </p>
+
+                <div class="list-group mt-3">
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person"></i> Личные данные
+                    </a>
+                    <a href="/users/dashboard/{{ user.id|string }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-calendar-check"></i> Мои бронирования
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action">
+                        <i class="bi bi-gear"></i> Настройки
+                    </a>
+                    <a href="/users/logout" class="list-group-item list-group-item-action text-danger">
+                        <i class="bi bi-box-arrow-right"></i> Выйти
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Информация профиля</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Имя:</strong> {{ user.first_name }}</p>
+                        <p><strong>Фамилия:</strong> {{ user.last_name }}</p>
+                        <p><strong>Email:</strong> {{ user.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Телефон:</strong> {{ user.phone }}</p>
+                        <p><strong>ID пользователя:</strong> {{ user.id }}</p>
+                        <p><strong>Статус:</strong>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">Активен</span>
+                            {% else %}
+                            <span class="badge bg-danger">Заблокирован</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle"></i> Информация для разработки</h6>
+                    <p class="small mb-0">
+                        <strong>Разработчик:</strong> Гадиев Т.И., группа ИВТ-430Б<br>
+                        <strong>Система аутентификации:</strong> Базовая реализация с хэшированием паролей<br>
+                        <strong>База данных:</strong> MongoDB с Beanie ODM
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Бронирования пользователя -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Мои бронирования</h5>
+            </div>
+            <div class="card-body">
+                {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Коттедж</th>
+                                <th>Даты</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    <a href="/cottages/{{ booking.cottage_id|string }}">
+                                        Коттедж #{{ booking.cottage_id|string|truncate(8, True, '') }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {{ booking.check_in.strftime('%d.%m.%Y') }} -
+                                    {{ booking.check_out.strftime('%d.%m.%Y') }}
+                                </td>
+                                <td>
+                                    {% if booking.status == "pending" %}
+                                    <span class="badge bg-warning">Ожидание</span>
+                                    {% elif booking.status == "confirmed" %}
+                                    <span class="badge bg-success">Подтверждено</span>
+                                    {% elif booking.status == "cancelled" %}
+                                    <span class="badge bg-danger">Отменено</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/bookings/api/{{ booking.id|string }}" class="btn btn-sm btn-outline-primary">
+                                        Детали
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">У вас пока нет бронирований.</p>
+                <a href="/cottages/" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Найти коттедж
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<style>
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

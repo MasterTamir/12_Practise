@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-4">Каталог коттеджей</h1>
+
+<div class="row">
+    {% for cottage in cottages %}
+    <div class="col-md-6">
+        <div class="card cottage-card">
+            {% if cottage.photos %}
+            <img src="{{ cottage.photos[0] }}" class="card-img-top" alt="{{ cottage.title }}" style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ cottage.title }}</h5>
+                <p class="card-text">{{ cottage.description[:100] }}...</p>
+                <p class="card-text">
+                    <small class="text-muted">
+                        📍 {{ cottage.location }} | 👥 До {{ cottage.max_guests }} гостей
+                    </small>
+                </p>
+                <div class="mb-2">
+                    {% for amenity in cottage.amenities[:3] %}
+                    <span class="badge bg-secondary amenity-badge">{{ amenity }}</span>
+                    {% endfor %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="price-tag">{{ cottage.price_per_night }} ₽/ночь</span>
+                    <a href="/cottages/{{ cottage.id }}" class="btn btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

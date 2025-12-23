@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h3 class="mb-0">Бронирование успешно создано!</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-success">
+                <h4 class="alert-heading">Бронирование подтверждено</h4>
+                <p>Ваше бронирование было успешно создано. Ниже представлены детали бронирования.</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Детали бронирования:</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">
+                            <strong>Номер бронирования:</strong> {{ booking.id|string|truncate(8, True, '') }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Статус:</strong>
+                            {% if booking.status == "confirmed" %}
+                            <span class="badge bg-success">Подтверждено</span>
+                            {% elif booking.status == "pending" %}
+                            <span class="badge bg-warning">Ожидает подтверждения</span>
+                            {% endif %}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Дата заезда:</strong> {{ booking.check_in.strftime('%d.%m.%Y') }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Дата выезда:</strong> {{ booking.check_out.strftime('%d.%m.%Y') }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Количество ночей:</strong> {{ nights }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Общая стоимость:</strong> {{ "%.2f"|format(booking.total_price) }} ₽
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-6">
+                    <h5>Информация о коттедже:</h5>
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ cottage.title }}</h6>
+                            <p class="card-text">{{ cottage.description }}</p>
+                            <p><strong>Местоположение:</strong> {{ cottage.location }}</p>
+                            <p><strong>Цена за ночь:</strong> {{ cottage.price_per_night }} ₽</p>
+                            <p><strong>Вместимость:</strong> до {{ cottage.max_guests }} человек</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                    <a href="/cottages/" class="btn btn-primary">Вернуться к каталогу</a>
+                    <a href="/users/dashboard/{{ booking.user_id|string }}" class="btn btn-success">
+                        Перейти в личный кабинет
+                    </a>
+                    <form action="/bookings/api/{{ booking.id|string }}/cancel" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены, что хотите отменить бронирование?')">
+                            Отменить бронирование
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4 alert alert-info">
+                <h6>Что дальше?</h6>
+                <ul class="mb-0">
+                    <li>Наш менеджер свяжется с вами для подтверждения бронирования</li>
+                    <li>Вы можете отслеживать статус бронирования в личном кабинете</li>
+                    <li>Для отмены бронирования нажмите кнопку "Отменить бронирование" выше</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-footer text-muted">
+            Бронирование создано {% if now %}{{ now.strftime('%d.%m.%Y %H:%M') }}{% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Предотвращение повторной отправки формы
+document.addEventListener('DOMContentLoaded', function() {
+    const cancelForm = document.querySelector('form[action*="cancel"]');
+    if (cancelForm) {
+        cancelForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (confirm('Вы уверены, что хотите отменить бронирование?')) {
+                fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        alert(data.message);
+                        location.reload();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Произошла ошибка при отмене бронирования');
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

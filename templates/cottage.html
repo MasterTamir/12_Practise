@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ cottage.title }}</h1>
+        <p class="lead">{{ cottage.location }}</p>
+
+        <div class="mb-4">
+            <h4>Описание</h4>
+            <p>{{ cottage.description }}</p>
+        </div>
+
+        <div class="mb-4">
+            <h4>Удобства</h4>
+            {% for amenity in cottage.amenities %}
+            <span class="badge bg-success amenity-badge">{{ amenity }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Бронирование</h5>
+                <p class="card-text">
+                    <strong>Цена за ночь:</strong> {{ cottage.price_per_night }} ₽<br>
+                    <strong>Максимум гостей:</strong> {{ cottage.max_guests }}<br>
+                    <strong>Статус:</strong>
+                    <span class="badge {% if cottage.is_available %}bg-success{% else %}bg-danger{% endif %}">
+                        {% if cottage.is_available %}Доступен{% else %}Занят{% endif %}
+                    </span>
+                </p>
+
+                {% if cottage.is_available %}
+                <a href="/bookings/new/{{ cottage.id|string }}" class="btn btn-primary btn-lg">Забронировать</a>
+                {% else %}
+                <button class="btn btn-secondary btn-lg w-100" disabled>
+                    Недоступен для бронирования
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

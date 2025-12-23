@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Бронирование: {{ cottage.title }}</h4>
+            </div>
+            <div class="card-body">
+                {% if user %}
+                <form method="post" action="/bookings/create">
+                    <input type="hidden" name="cottage_id" value="{{ cottage.id|string }}">
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="check_in" class="form-label">Дата заезда</label>
+                            <input type="date" class="form-control" id="check_in" name="check_in"
+                                   min="{{ min_date }}" max="{{ max_date }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="check_out" class="form-label">Дата выезда</label>
+                            <input type="date" class="form-control" id="check_out" name="check_out"
+                                   min="{{ min_date }}" max="{{ max_date }}" required>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h5>Информация о стоимости:</h5>
+                        <p>Цена за ночь: <strong>{{ cottage.price_per_night }} ₽</strong></p>
+                        <p>Вместимость: до {{ cottage.max_guests }} гостей</p>
+                        <p>Местоположение: {{ cottage.location }}</p>
+                        <p id="price_calculation">Выберите даты для расчета стоимости</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6>Удобства:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for amenity in cottage.amenities %}
+                            <span class="badge bg-primary">{{ amenity }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-calendar-check"></i> Подтвердить бронирование
+                        </button>
+                        <a href="/cottages/{{ cottage.id|string }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Вернуться к коттеджу
+                        </a>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Требуется авторизация</h5>
+                    <p>Для бронирования коттеджа необходимо войти в систему.</p>
+                    <div class="d-grid gap-2">
+                        <a href="/users/login" class="btn btn-primary">Войти</a>
+                        <a href="/users/register" class="btn btn-outline-primary">Зарегистрироваться</a>
+                        <a href="/cottages/{{ cottage.id|string }}" class="btn btn-secondary">Назад к коттеджу</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Карусель изображений -->
+        {% if cottage.photos %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Фотографии коттеджа</h5>
+            </div>
+            <div class="card-body">
+                <div id="cottageCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        {% for photo in cottage.photos %}
+                        <button type="button" data-bs-target="#cottageCarousel"
+                                data-bs-slide-to="{{ loop.index0 }}"
+                                {% if loop.first %}class="active"{% endif %}
+                                aria-label="Slide {{ loop.index }}"></button>
+                        {% endfor %}
+                    </div>
+                    <div class="carousel-inner">
+                        {% for photo in cottage.photos %}
+                        <div class="carousel-item {% if loop.first %}active{% endif %}">
+                            <img src="{{ photo }}" class="d-block w-100 rounded"
+                                 alt="Фото коттеджа {{ loop.index }}"
+                                 style="height: 400px; object-fit: cover;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#cottageCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Предыдущий</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#cottageCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Следующий</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkInInput = document.getElementById('check_in');
+    const checkOutInput = document.getElementById('check_out');
+    const priceDisplay = document.getElementById('price_calculation');
+    const pricePerNight = {{ cottage.price_per_night }};
+
+    // Устанавливаем минимальную дату выезда на день после заезда
+    checkInInput.addEventListener('change', function() {
+        if (this.value) {
+            const nextDay = new Date(this.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.min = nextDay.toISOString().split('T')[0];
+
+            // Если текущая дата выезда раньше новой минимальной, сбрасываем ее
+            if (checkOutInput.value && new Date(checkOutInput.value) < nextDay) {
+                checkOutInput.value = '';
+            }
+        }
+        calculatePrice();
+    });
+
+    checkOutInput.addEventListener('change', calculatePrice);
+
+    function calculatePrice() {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+
+        if (checkIn && checkOut && checkIn < checkOut) {
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            const totalPrice = nights * pricePerNight;
+
+            // Форматирование дат
+            const formatDate = (date) => {
+                return date.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            };
+
+            priceDisplay.innerHTML = `
+                <div class="border rounded p-3 bg-light">
+                    <p><strong>Дата заезда:</strong> ${formatDate(checkIn)}</p>
+                    <p><strong>Дата выезда:</strong> ${formatDate(checkOut)}</p>
+                    <p><strong>Количество ночей:</strong> ${nights}</p>
+                    <p class="h5 text-success mt-2">
+                        <strong>Общая стоимость: ${totalPrice.toLocaleString('ru-RU')} ₽</strong>
+                    </p>
+                    <small class="text-muted">* Оплата производится после подтверждения бронирования</small>
+                </div>
+            `;
+        } else if (checkIn && checkOut) {
+            priceDisplay.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Дата выезда должна быть позже даты заезда
+                </div>
+            `;
+        } else {
+            priceDisplay.innerHTML = 'Выберите даты для расчета стоимости';
+        }
+    }
+
+    // Инициализация календаря с сегодняшней датой
+    const today = new Date().toISOString().split('T')[0];
+    if (!checkInInput.value) {
+        checkInInput.value = today;
+    }
+    calculatePrice();
+});
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+<style>
+.carousel-item img {
+    transition: transform 0.3s ease;
+}
+
+.carousel-item:hover img {
+    transform: scale(1.02);
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+.badge {
+    font-size: 0.9rem;
+    padding: 0.5em 0.75em;
+}
+</style>
+{% endblock %}

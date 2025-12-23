@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-person-plus"></i> Регистрация</h4>
+            </div>
+
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="post" action="/users/register">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="first_name" class="form-label">Имя *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name"
+                                   value="{{ form_data.first_name if form_data else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="last_name" class="form-label">Фамилия *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name"
+                                   value="{{ form_data.last_name if form_data else '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ form_data.email if form_data else '' }}" required>
+                        <div class="form-text">На этот email будут приходить уведомления о бронировании</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Телефон *</label>
+                        <input type="tel" class="form-control" id="phone" name="phone"
+                               value="{{ form_data.phone if form_data else '' }}" required>
+                        <div class="form-text">Пример: +79991234567</div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Пароль *</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <div class="form-text">Не менее 6 символов</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label">Подтвердите пароль *</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="terms" required>
+                        <label class="form-check-label" for="terms">
+                            Я соглашаюсь с <a href="#">правилами использования сервиса</a> и
+                            <a href="#">политикой конфиденциальности</a>
+                        </label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus"></i> Зарегистрироваться
+                        </button>
+                        <a href="/users/login" class="btn btn-outline-secondary">
+                            Уже есть аккаунт? Войдите
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-footer text-muted">
+                <small>
+                    <i class="bi bi-shield-check"></i> Ваши данные защищены.
+                    Мы не передаем их третьим лицам.
+                </small>
+            </div>
+        </div>
+
+        <!-- Информация о системе -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6><i class="bi bi-info-circle"></i> Информация о системе</h6>
+                <p class="small text-muted mb-0">
+                    Система разработана в рамках учебного проекта.<br>
+                    Разработчик: <strong>Гадиев Т.И.</strong>, группа <strong>ИВТ-430Б</strong><br>
+                    Уфимский Университет Науки и Технологий
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+<style>
+    .form-label.required::after {
+        content: " *";
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
